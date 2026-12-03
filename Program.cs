@@ -48,6 +48,28 @@ Console.WriteLine(FormatCharacter("Саске", 12, characterClass: "Мстит�
 // 3) другой порядок через имена параметров
 Console.WriteLine(FormatCharacter(level: 15, showStats: true, name: "Какаши"));
 
+// ===== Итоговая задача: система персонажа =====
+Console.WriteLine();
+Console.WriteLine("=== Итоговая задача ===");
+
+CharacterStats naruto = new CharacterStats { Health = 100, Damage = 25, Armor = 10 };
+int enemyHp = 80;
+
+PrintInfo("Наруто", in naruto);
+PrintInfo("Наруто", in naruto, detailed: true);
+
+int hit = CalcDamage(naruto.Damage, 5);
+Console.WriteLine($"Урон по врагу: {hit}");
+
+TakeDamage(ref enemyHp, hit);
+Console.WriteLine($"Здоровье врага: {enemyHp}");
+
+if (TryUseSkill(30, out int effect))
+    Console.WriteLine($"Умение сработало, эффект = {effect}");
+
+if (!TryUseSkill(10, out effect))
+    Console.WriteLine($"Умение не сработало, эффект = {effect}");
+
 void DoubleValue(ref int number)
 {
     number = number * 2;
@@ -107,6 +129,42 @@ string FormatCharacter(string name, int level, string characterClass = "Воин
     if (showStats)
         result += ", характеристики: HP 100, Урон 25";
     return result;
+}
+
+// ref, потому что метод должен изменить саму переменную здоровья.
+void TakeDamage(ref int health, int amount)
+{
+    health -= amount;
+}
+
+// Обычные параметры и return, потому что нужен один результат,
+// а переменные менять не надо.
+int CalcDamage(int attack, int armor)
+{
+    return attack - armor;
+}
+
+// out, потому что нужно вернуть два значения: получилось ли и величину эффекта.
+bool TryUseSkill(int mana, out int effect)
+{
+    if (mana < 20)
+    {
+        effect = 0;
+        return false;
+    }
+
+    effect = 15;
+    return true;
+}
+
+// in, потому что характеристики только читаем.
+// detailed необязательный: по умолчанию краткий вывод.
+void PrintInfo(string name, in CharacterStats stats, bool detailed = false)
+{
+    if (detailed)
+        Console.WriteLine($"{name}: HP {stats.Health}, Урон {stats.Damage}, Броня {stats.Armor}");
+    else
+        Console.WriteLine($"{name}: HP {stats.Health}");
 }
 
 struct CharacterStats
